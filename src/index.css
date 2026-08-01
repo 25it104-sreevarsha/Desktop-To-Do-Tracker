@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-body: "Inter", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Aurora accent trio — the signature palette */
+  --color-violet: #7c6cff;
+  --color-cyan: #4cd3c2;
+  --color-pink: #ff6fa5;
+  --color-amber: #ffb454;
+
+  --color-ink-950: #05060b;
+  --color-ink-900: #0a0d16;
+  --color-ink-800: #10141f;
+  --color-ink-700: #171c2a;
+  --color-ink-600: #232939;
+  --color-ink-400: #6b7280;
+  --color-ink-200: #cbd2e1;
+  --color-ink-50: #f7f7fb;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  font-family: var(--font-body);
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-900);
+  color: var(--color-ink-50);
+  min-height: 100vh;
+}
+
+/* ---------- Light theme override ---------- */
+.theme-light body,
+.theme-light {
+  background: #f3f4f9;
+  color: #14172a;
+}
+
+.theme-light .glass {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(20, 23, 42, 0.08);
+  box-shadow: 0 1px 0 0 rgba(20, 23, 42, 0.03), 0 20px 40px -24px rgba(20, 23, 42, 0.12);
+}
+
+.theme-light .glass-strong {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.theme-light .ink-muted {
+  color: #5b607a;
+}
+
+.theme-light .app-bg {
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, rgba(124, 108, 255, 0.14), transparent),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(255, 111, 165, 0.12), transparent),
+    #f3f4f9;
+}
+
+/* ---------- Shared surfaces ---------- */
+.app-bg {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgba(124, 108, 255, 0.20), transparent),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(76, 211, 194, 0.14), transparent),
+    radial-gradient(40rem 24rem at 50% 110%, rgba(255, 111, 165, 0.10), transparent),
+    var(--color-ink-900);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+}
+
+.glass-strong {
+  background: rgba(20, 24, 36, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.ink-muted {
+  color: var(--color-ink-400);
+}
+
+.aurora-text {
+  background: linear-gradient(90deg, var(--color-violet), var(--color-cyan) 55%, var(--color-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aurora-ring {
+  background: conic-gradient(from 180deg, var(--color-violet), var(--color-cyan), var(--color-pink), var(--color-amber), var(--color-violet));
+}
+
+/* Terminal-style category chip */
+.chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+.theme-light .chip {
+  border-color: rgba(20, 23, 42, 0.1);
+  background: rgba(20, 23, 42, 0.03);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 8px; }
+.theme-light ::-webkit-scrollbar-thumb { background: rgba(20,23,42,0.14); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
