@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const DATA_FILE = path.resolve(process.cwd(), "lifeos-data.json");
+const WIDGET_VBS = path.resolve(process.cwd(), "desktop-widget", "Launch-Widget-Silent.vbs");
 
 /**
  * Local-only bridge between the browser Dashboard and the native Windows Desktop Sticky Note.
@@ -13,6 +15,18 @@ function lifeosLocalSyncPlugin(): Plugin {
   return {
     name: "lifeos-local-sync",
     configureServer(server) {
+      server.middlewares.use("/api/open-widget", (req, res) => {
+        res.setHeader("Content-Type", "application/json");
+        if (req.method === "POST" && fs.existsSync(WIDGET_VBS)) {
+          spawn("wscript.exe", [WIDGET_VBS], { detached: true, stdio: "ignore" }).unref();
+          res.statusCode = 200;
+          res.end(JSON.stringify({ ok: true }));
+          return;
+        }
+        res.statusCode = 404;
+        res.end(JSON.stringify({ ok: false }));
+      });
+
       server.middlewares.use("/api/state", (req, res) => {
         res.setHeader("Content-Type", "application/json");
         res.setHeader("Cache-Control", "no-store");

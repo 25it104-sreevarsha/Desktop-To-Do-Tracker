@@ -1,4 +1,4 @@
-﻿# LifeOS Native Desktop Sticky Note (Windows WPF)
+# LifeOS Native Desktop Sticky Note (Windows WPF)
 # - Borderless rounded translucent card (zero title bar, zero address bar)
 # - Auto-shrinks height tightly around remaining tasks (SizeToContent="Height")
 # - Sits strictly on the desktop wallpaper layer (HWND_BOTTOM), never over apps
@@ -194,7 +194,7 @@ $widgetCfg = [ordered]@{
     top     = 36
     locked  = $false
     opacity = 0.92
-    bgStyle = "clear"
+    bgStyle = "light"
 }
 if (Test-Path $posFile) {
     try {
@@ -254,9 +254,10 @@ function Apply-BackgroundStyle {
     switch ($style) {
         "light" {
             $shadowBorder.Visibility = "Collapsed"
-            $cardBorder.Background = $brushConv.ConvertFromString("#340C101B")
+            $cardBorder.CornerRadius = New-Object System.Windows.CornerRadius(22)
+            $cardBorder.Background = $brushConv.ConvertFromString("#220C101B")
             $cardBorder.BorderThickness = New-Object System.Windows.Thickness(1)
-            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#36FFFFFF")
+            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
             $cardBorder.Padding = New-Object System.Windows.Thickness(10, 10, 10, 5)
         }
         "dark" {

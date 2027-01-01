@@ -27,8 +27,7 @@ if (-not (Test-Path (Join-Path $distDir "index.html"))) {
 # Stop any running old instance before updating files
 Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
     $_.Name -eq "powershell.exe" -and $_.ProcessId -ne $PID -and (
-        $_.CommandLine -like "*LifeOS-Widget.ps1*" -or
-        $_.CommandLine -like "*LifeOS-Server.ps1*"
+        $_.CommandLine -match '-File\s+.*LifeOS-(Widget|Server)\.ps1'
     )
 } | ForEach-Object {
     Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
@@ -86,6 +85,13 @@ $dashLnk.Arguments = "`"$dashVbs`""
 $dashLnk.WorkingDirectory = $installDir
 $dashLnk.Description = "Open LifeOS Dashboard"
 $dashLnk.Save()
+
+$deskWidgetLnk = $wsh.CreateShortcut((Join-Path $desktopDir "LifeOS Sticky Note.lnk"))
+$deskWidgetLnk.TargetPath = "wscript.exe"
+$deskWidgetLnk.Arguments = "`"$widgetVbs`""
+$deskWidgetLnk.WorkingDirectory = $installDir
+$deskWidgetLnk.Description = "Show LifeOS Desktop Sticky Note"
+$deskWidgetLnk.Save()
 
 # Remove old repo-pointing Desktop shortcut if user created one pointing to To-Do-app
 $oldShortcut = Join-Path $desktopDir "Launch LifeOS Widget.bat - Shortcut.lnk"

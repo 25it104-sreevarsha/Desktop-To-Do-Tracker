@@ -144,10 +144,18 @@ export function safeExternalUrl(url?: string): string | null {
   return null;
 }
 
-export function openMiniWidgetPopup() {
+export async function openMiniWidgetPopup() {
+  // Prefer the native borderless Windows Desktop Sticky Note when running locally
+  try {
+    const res = await fetch("/api/open-widget", { method: "POST" });
+    if (res.ok) return;
+  } catch {
+    // Fallback to browser popup on static deployments (e.g. Vercel)
+  }
+
   const url = `${window.location.origin}${window.location.pathname}#/widget`;
-  const width = 340;
-  const height = 420;
+  const width = 300;
+  const height = 380;
   const left = Math.max(0, window.screen.availWidth - width - 24);
   const top = Math.max(0, 48);
   window.open(

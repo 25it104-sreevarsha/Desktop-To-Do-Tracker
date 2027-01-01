@@ -1,4 +1,4 @@
-﻿# LifeOS Lightweight Local Sync Server (Built-in Windows HttpListener — 0 extra installs)
+# LifeOS Lightweight Local Sync Server (Built-in Windows HttpListener — 0 extra installs)
 # Serves the ~0.9 MB compiled Dashboard from .\app\ and syncs .\lifeos-data.json on http://127.0.0.1:48271/
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -46,7 +46,16 @@ try {
         try {
             $urlPath = $req.Url.AbsolutePath
 
-            if ($urlPath -eq "/api/state") {
+            if ($urlPath -eq "/api/open-widget" -and $req.HttpMethod -eq "POST") {
+                $vbs = Join-Path $scriptDir "Launch-Widget-Silent.vbs"
+                if (Test-Path $vbs) {
+                    Start-Process -FilePath "wscript.exe" -ArgumentList "`"$vbs`""
+                }
+                $res.ContentType = "application/json; charset=utf-8"
+                $res.StatusCode = 200
+                $bytes = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+                $res.OutputStream.Write($bytes, 0, $bytes.Length)
+            } elseif ($urlPath -eq "/api/state") {
                 $res.ContentType = "application/json; charset=utf-8"
                 $res.Headers.Add("Cache-Control", "no-store")
 
