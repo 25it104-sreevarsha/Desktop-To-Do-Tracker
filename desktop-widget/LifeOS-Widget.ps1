@@ -1,4 +1,4 @@
-# LifeOS Native Desktop Sticky Note (Windows WPF)
+﻿# LifeOS Native Desktop Sticky Note (Windows WPF)
 # - Borderless rounded translucent card (zero title bar, zero address bar)
 # - Auto-shrinks height tightly around remaining tasks (SizeToContent="Height")
 # - Sits strictly on the desktop wallpaper layer (HWND_BOTTOM), never over apps
@@ -55,12 +55,20 @@ public static class DesktopLayerHelper {
 "@
 Add-Type -TypeDefinition $win32Code
 
-# Paths
+# Paths (auto-detects standalone %LocalAppData%\LifeOS install vs dev repo)
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$rootDir = Split-Path -Parent $scriptDir
-$dataFile = Join-Path $rootDir "lifeos-data.json"
-$posFile = Join-Path $scriptDir "widget-pos.json"
-$dashboardBat = Join-Path $rootDir "Launch LifeOS Dashboard.bat"
+$isStandalone = Test-Path (Join-Path $scriptDir "app\index.html")
+if ($isStandalone) {
+    $rootDir = $scriptDir
+    $dataFile = Join-Path $scriptDir "lifeos-data.json"
+    $posFile = Join-Path $scriptDir "widget-pos.json"
+    $dashboardLauncher = Join-Path $scriptDir "Launch-Dashboard-Silent.vbs"
+} else {
+    $rootDir = Split-Path -Parent $scriptDir
+    $dataFile = Join-Path $rootDir "lifeos-data.json"
+    $posFile = Join-Path $scriptDir "widget-pos.json"
+    $dashboardLauncher = Join-Path $rootDir "Launch LifeOS Dashboard.bat"
+}
 
 # Safe Unicode emojis (no PowerShell 5.1 encoding glitches)
 $emojiPuzzle = [char]::ConvertFromUtf32(0x1F9E9)
@@ -323,8 +331,12 @@ $menu = New-Object System.Windows.Controls.ContextMenu
 $miDash = New-Object System.Windows.Controls.MenuItem
 $miDash.Header = "Open Dashboard"
 $miDash.Add_Click({
-    if (Test-Path $dashboardBat) {
-        Start-Process -FilePath $dashboardBat
+    if (Test-Path $dashboardLauncher) {
+        if ($dashboardLauncher.EndsWith(".vbs")) {
+            Start-Process -FilePath "wscript.exe" -ArgumentList "`"$dashboardLauncher`""
+        } else {
+            Start-Process -FilePath $dashboardLauncher
+        }
     }
 })
 $menu.Items.Add($miDash) | Out-Null
