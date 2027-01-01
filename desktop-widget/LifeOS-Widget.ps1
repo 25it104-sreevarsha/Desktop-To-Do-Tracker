@@ -1,4 +1,4 @@
-# LifeOS Native Desktop Sticky Note (Windows WPF)
+﻿# LifeOS Native Desktop Sticky Note (Windows WPF)
 # - Borderless rounded translucent card (zero title bar, zero address bar)
 # - Auto-shrinks height tightly around remaining tasks (SizeToContent="Height")
 # - Sits strictly on the desktop wallpaper layer (HWND_BOTTOM), never over apps
@@ -22,7 +22,13 @@ using System;
 using System.Runtime.InteropServices;
 
 public static class DesktopLayerHelper {
+    public const int GWL_STYLE = -16;
     public const int GWL_EXSTYLE = -20;
+    public const int WS_CAPTION = 0x00C00000;
+    public const int WS_SYSMENU = 0x00080000;
+    public const int WS_THICKFRAME = 0x00040000;
+    public const int WS_MINIMIZEBOX = 0x00020000;
+    public const int WS_MAXIMIZEBOX = 0x00010000;
     public const int WS_EX_TOOLWINDOW = 0x00000080;
     public const int WS_EX_NOACTIVATE = 0x08000000;
     public const int WM_WINDOWPOSCHANGING = 0x0046;
@@ -187,7 +193,8 @@ $widgetCfg = [ordered]@{
     left    = [math]::Max(24, $workArea.Right - 294)
     top     = 36
     locked  = $false
-    opacity = 0.80
+    opacity = 0.92
+    bgStyle = "clear"
 }
 if (Test-Path $posFile) {
     try {
@@ -196,6 +203,7 @@ if (Test-Path $posFile) {
         if ($null -ne $loadedPos.top)     { $widgetCfg.top = [double]$loadedPos.top }
         if ($null -ne $loadedPos.locked)  { $widgetCfg.locked = [bool]$loadedPos.locked }
         if ($null -ne $loadedPos.opacity) { $widgetCfg.opacity = [double]$loadedPos.opacity }
+        if ($null -ne $loadedPos.bgStyle) { $widgetCfg.bgStyle = [string]$loadedPos.bgStyle }
     } catch {}
 }
 
@@ -203,44 +211,30 @@ function Save-WidgetCfg {
     Save-JsonAtomic -path $posFile -obj $widgetCfg
 }
 
-# XAML — Pure rounded translucent sticky note with auto-height
+# XAML — Transparent wallpaper-merged floating task list (zero title bar, zero black box)
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LifeOS Sticky Note"
-        Width="268"
+        Title=""
+        Width="264"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
+        ShowActivated="False"
         Topmost="False"
         FontFamily="Segoe UI">
-    <Grid Margin="10">
-        <!-- Soft subtle shadow -->
-        <Border CornerRadius="20" Background="#26000000" IsHitTestVisible="False">
+    <Grid Margin="6">
+        <!-- Optional glass backdrop (hidden in default 'clear' mode so wallpaper merges through) -->
+        <Border x:Name="ShadowBorder" CornerRadius="20" Background="#24000000" Visibility="Collapsed" IsHitTestVisible="False">
             <Border.Effect>
                 <BlurEffect Radius="12"/>
             </Border.Effect>
         </Border>
 
-        <!-- Lightly transparent rounded sticky note glass card (no title bar) -->
-        <Border x:Name="CardBorder" CornerRadius="20" BorderThickness="1" Padding="11,11,11,6">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#9E0C101B" Offset="0"/>
-                    <GradientStop Color="#8A121728" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#447C6CFF" Offset="0"/>
-                    <GradientStop Color="#364CD3C2" Offset="0.55"/>
-                    <GradientStop Color="#36FF6FA5" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.BorderBrush>
-
+        <Border x:Name="CardBorder" CornerRadius="20" BorderThickness="0" Padding="6,6,6,2" Background="#01000000">
             <!-- Pure list of ONLY remaining items -->
             <StackPanel x:Name="ItemsPanel"/>
         </Border>
@@ -252,15 +246,49 @@ $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 $itemsPanel = $window.FindName("ItemsPanel")
 $cardBorder = $window.FindName("CardBorder")
+$shadowBorder = $window.FindName("ShadowBorder")
+$brushConv = New-Object System.Windows.Media.BrushConverter
+
+function Apply-BackgroundStyle {
+    param([string]$style)
+    switch ($style) {
+        "light" {
+            $shadowBorder.Visibility = "Collapsed"
+            $cardBorder.Background = $brushConv.ConvertFromString("#340C101B")
+            $cardBorder.BorderThickness = New-Object System.Windows.Thickness(1)
+            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#36FFFFFF")
+            $cardBorder.Padding = New-Object System.Windows.Thickness(10, 10, 10, 5)
+        }
+        "dark" {
+            $shadowBorder.Visibility = "Visible"
+            $cardBorder.Background = $brushConv.ConvertFromString("#980C101B")
+            $cardBorder.BorderThickness = New-Object System.Windows.Thickness(1)
+            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#447C6CFF")
+            $cardBorder.Padding = New-Object System.Windows.Thickness(11, 11, 11, 6)
+        }
+        default {
+            $shadowBorder.Visibility = "Collapsed"
+            # Nearly invisible hit-testable tint so dragging & right-click still work directly on wallpaper
+            $cardBorder.Background = $brushConv.ConvertFromString("#01000000")
+            $cardBorder.BorderThickness = New-Object System.Windows.Thickness(0)
+            $cardBorder.Padding = New-Object System.Windows.Thickness(4, 4, 4, 0)
+        }
+    }
+}
+Apply-BackgroundStyle -style $widgetCfg.bgStyle
 
 $window.Left = $widgetCfg.left
 $window.Top = $widgetCfg.top
 $window.Opacity = $widgetCfg.opacity
 
-# Keep window pinned at desktop icon layer (HWND_BOTTOM) & hidden from Alt+Tab
+# Keep window frameless (no caption/X even near taskbar or on Win+D), hidden from Alt+Tab, and at desktop layer
 $window.Add_SourceInitialized({
     $helper = New-Object System.Windows.Interop.WindowInteropHelper($window)
     $hwnd = $helper.Handle
+
+    $style = [DesktopLayerHelper]::GetWindowLong($hwnd, [DesktopLayerHelper]::GWL_STYLE)
+    $cleanStyle = $style -band (-bnot ([DesktopLayerHelper]::WS_CAPTION -bor [DesktopLayerHelper]::WS_SYSMENU -bor [DesktopLayerHelper]::WS_THICKFRAME -bor [DesktopLayerHelper]::WS_MINIMIZEBOX -bor [DesktopLayerHelper]::WS_MAXIMIZEBOX))
+    [DesktopLayerHelper]::SetWindowLong($hwnd, [DesktopLayerHelper]::GWL_STYLE, $cleanStyle) | Out-Null
 
     $exStyle = [DesktopLayerHelper]::GetWindowLong($hwnd, [DesktopLayerHelper]::GWL_EXSTYLE)
     $newStyle = $exStyle -bor [DesktopLayerHelper]::WS_EX_TOOLWINDOW
@@ -326,6 +354,26 @@ $miLock.Add_Click({
 })
 $menu.Items.Add($miLock) | Out-Null
 
+$miBg = New-Object System.Windows.Controls.MenuItem
+$miBg.Header = "Background"
+foreach ($opt in @(
+    @{ label = "Clear (Wallpaper)"; key = "clear" },
+    @{ label = "Light Glass"; key = "light" },
+    @{ label = "Dark Glass"; key = "dark" }
+)) {
+    $sub = New-Object System.Windows.Controls.MenuItem
+    $sub.Header = $opt.label
+    $sub.Tag = $opt.key
+    $sub.Add_Click({
+        param($sender, $args)
+        $widgetCfg.bgStyle = [string]$sender.Tag
+        Apply-BackgroundStyle -style $widgetCfg.bgStyle
+        Save-WidgetCfg
+    })
+    $miBg.Items.Add($sub) | Out-Null
+}
+$menu.Items.Add($miBg) | Out-Null
+
 $miOpacity = New-Object System.Windows.Controls.MenuItem
 $miOpacity.Header = "Transparency"
 foreach ($pct in @(100, 88, 75, 60)) {
@@ -364,9 +412,7 @@ $menu.Items.Add($miClose) | Out-Null
 
 $cardBorder.ContextMenu = $menu
 
-# Helper to create a clean hex Brush
-$brushConv = New-Object System.Windows.Media.BrushConverter
-
+# Soft pill styling so tasks blend beautifully directly onto any wallpaper
 function New-ItemRow {
     param(
         [string]$label,
@@ -377,11 +423,11 @@ function New-ItemRow {
     )
 
     $border = New-Object System.Windows.Controls.Border
-    $border.CornerRadius = New-Object System.Windows.CornerRadius(12)
-    $border.Background = $brushConv.ConvertFromString("#14FFFFFF")
-    $border.BorderBrush = $brushConv.ConvertFromString("#18FFFFFF")
+    $border.CornerRadius = New-Object System.Windows.CornerRadius(14)
+    $border.Background = $brushConv.ConvertFromString("#36101524")
+    $border.BorderBrush = $brushConv.ConvertFromString("#30FFFFFF")
     $border.BorderThickness = New-Object System.Windows.Thickness(1)
-    $border.Padding = New-Object System.Windows.Thickness(9, 7, 9, 7)
+    $border.Padding = New-Object System.Windows.Thickness(10, 7, 10, 7)
     $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
     $border.Cursor = [System.Windows.Input.Cursors]::Hand
 
@@ -420,9 +466,16 @@ function New-ItemRow {
     $tb = New-Object System.Windows.Controls.TextBlock
     $tb.Text = $label
     $tb.FontSize = 12.2
-    $tb.Foreground = $brushConv.ConvertFromString("#F0F2FA")
+    $tb.FontWeight = "Medium"
+    $tb.Foreground = $brushConv.ConvertFromString("#F5F7FF")
     $tb.TextTrimming = "CharacterEllipsis"
     $tb.VerticalAlignment = "Center"
+    $txtShadow = New-Object System.Windows.Media.Effects.DropShadowEffect
+    $txtShadow.Color = [System.Windows.Media.Colors]::Black
+    $txtShadow.BlurRadius = 5
+    $txtShadow.ShadowDepth = 0
+    $txtShadow.Opacity = 0.55
+    $tb.Effect = $txtShadow
     [System.Windows.Controls.Grid]::SetColumn($tb, 2)
     $grid.Children.Add($tb) | Out-Null
 
@@ -441,12 +494,14 @@ function New-ItemRow {
     $border.Child = $grid
 
     $border.Add_MouseEnter({
-        $border.Background = $brushConv.ConvertFromString("#28FFFFFF")
-        $chk.Fill = $brushConv.ConvertFromString("#22" + $accentHex.TrimStart('#'))
+        $border.Background = $brushConv.ConvertFromString("#54101524")
+        $border.BorderBrush = $brushConv.ConvertFromString("#55FFFFFF")
+        $chk.Fill = $brushConv.ConvertFromString("#30" + $accentHex.TrimStart('#'))
     }.GetNewClosure())
 
     $border.Add_MouseLeave({
-        $border.Background = $brushConv.ConvertFromString("#14FFFFFF")
+        $border.Background = $brushConv.ConvertFromString("#36101524")
+        $border.BorderBrush = $brushConv.ConvertFromString("#30FFFFFF")
         $chk.Fill = [System.Windows.Media.Brushes]::Transparent
     }.GetNewClosure())
 
