@@ -72,6 +72,50 @@ export default function DesktopWidget() {
 
           {remainingRoutines.map((r) => {
             const prog = getRoutineProgress(r, logicalToday);
+            if (r.kind === "counter" && r.targetCount > 1) {
+              return (
+                <motion.div
+                  key={r.id}
+                  layout
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 18, height: 0, paddingTop: 0, paddingBottom: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="rounded-2xl bg-[#0c101b]/75 border border-white/15 px-3 py-2.5 space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm shrink-0">{r.emoji}</span>
+                    <span className="flex-1 text-[13px] font-medium truncate">{r.title}</span>
+                    <span className="text-[10px] font-mono ink-muted">
+                      {prog}/{r.targetCount}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pl-6">
+                    {Array.from({ length: r.targetCount }).map((_, idx) => {
+                      const checked = idx < prog;
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            const delta = checked ? -1 : 1;
+                            incrementRoutine(r.id, delta);
+                          }}
+                          title={`Problem ${idx + 1}`}
+                          className="w-6 h-6 rounded-lg border flex items-center justify-center text-[11px] font-bold transition-colors"
+                          style={{
+                            borderColor: checked ? ACCENT_COLORS[r.color] : "rgba(255,255,255,0.28)",
+                            backgroundColor: checked ? ACCENT_COLORS[r.color] : "rgba(255,255,255,0.06)",
+                            color: checked ? "#fff" : "transparent",
+                          }}
+                        >
+                          ✓
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              );
+            }
             return (
               <motion.button
                 key={r.id}
@@ -80,17 +124,12 @@ export default function DesktopWidget() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: 18, height: 0, paddingTop: 0, paddingBottom: 0 }}
                 transition={{ duration: 0.2 }}
-                onClick={() => (r.kind === "counter" ? incrementRoutine(r.id, 1) : toggleRoutineComplete(r.id))}
-                className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-colors"
+                onClick={() => toggleRoutineComplete(r.id)}
+                className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#0c101b]/75 hover:bg-[#0c101b]/90 border border-white/15 transition-colors"
               >
                 <Circle size={15} className="shrink-0" style={{ color: ACCENT_COLORS[r.color] }} />
                 <span className="text-sm shrink-0">{r.emoji}</span>
                 <span className="flex-1 text-[13px] font-medium truncate">{r.title}</span>
-                {r.kind === "counter" && (
-                  <span className="text-[10px] font-mono ink-muted">
-                    {prog}/{r.targetCount}
-                  </span>
-                )}
               </motion.button>
             );
           })}

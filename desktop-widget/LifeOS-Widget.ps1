@@ -103,10 +103,7 @@ function New-DefaultState {
         updatedAt = (Get-EpochMs)
         tasks     = @()
         routines  = @(
-            [ordered]@{ id = "rt_leetcode_1"; title = "LeetCode Problem 1"; emoji = $emojiPuzzle; color = "violet"; kind = "check"; targetCount = 1; mandatory = $true; progressByDay = [ordered]@{} },
-            [ordered]@{ id = "rt_leetcode_2"; title = "LeetCode Problem 2"; emoji = $emojiPuzzle; color = "violet"; kind = "check"; targetCount = 1; mandatory = $true; progressByDay = [ordered]@{} },
-            [ordered]@{ id = "rt_leetcode_3"; title = "LeetCode Problem 3"; emoji = $emojiPuzzle; color = "violet"; kind = "check"; targetCount = 1; mandatory = $true; progressByDay = [ordered]@{} },
-            [ordered]@{ id = "rt_leetcode_4"; title = "LeetCode Problem 4"; emoji = $emojiPuzzle; color = "violet"; kind = "check"; targetCount = 1; mandatory = $true; progressByDay = [ordered]@{} },
+            [ordered]@{ id = "rt_leetcode_daily"; title = "LeetCode Problem"; emoji = $emojiPuzzle; color = "violet"; kind = "counter"; targetCount = 4; unitLabel = "problems"; mandatory = $true; autoLink = "leetcode"; progressByDay = [ordered]@{} },
             [ordered]@{ id = "rt_japanese_1h"; title = "Japanese - 1 hour"; emoji = $emojiJp; color = "pink"; kind = "timed"; targetCount = 1; durationMinutes = 60; mandatory = $true; progressByDay = [ordered]@{} },
             [ordered]@{ id = "rt_todays_course"; title = "Today's Course"; emoji = $emojiTv; color = "cyan"; kind = "check"; targetCount = 1; mandatory = $true; progressByDay = [ordered]@{} }
         )
@@ -425,8 +422,8 @@ function New-ItemRow {
 
     $border = New-Object System.Windows.Controls.Border
     $border.CornerRadius = New-Object System.Windows.CornerRadius(14)
-    $border.Background = $brushConv.ConvertFromString("#36101524")
-    $border.BorderBrush = $brushConv.ConvertFromString("#30FFFFFF")
+    $border.Background = $brushConv.ConvertFromString("#900C101B")
+    $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
     $border.BorderThickness = New-Object System.Windows.Thickness(1)
     $border.Padding = New-Object System.Windows.Thickness(10, 7, 10, 7)
     $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
@@ -495,14 +492,14 @@ function New-ItemRow {
     $border.Child = $grid
 
     $border.Add_MouseEnter({
-        $border.Background = $brushConv.ConvertFromString("#54101524")
-        $border.BorderBrush = $brushConv.ConvertFromString("#55FFFFFF")
-        $chk.Fill = $brushConv.ConvertFromString("#30" + $accentHex.TrimStart('#'))
+        $border.Background = $brushConv.ConvertFromString("#B80C101B")
+        $border.BorderBrush = $brushConv.ConvertFromString("#5EFFFFFF")
+        $chk.Fill = $brushConv.ConvertFromString("#36" + $accentHex.TrimStart('#'))
     }.GetNewClosure())
 
     $border.Add_MouseLeave({
-        $border.Background = $brushConv.ConvertFromString("#36101524")
-        $border.BorderBrush = $brushConv.ConvertFromString("#30FFFFFF")
+        $border.Background = $brushConv.ConvertFromString("#900C101B")
+        $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
         $chk.Fill = [System.Windows.Media.Brushes]::Transparent
     }.GetNewClosure())
 
@@ -515,8 +512,141 @@ function New-ItemRow {
     return $border
 }
 
+# Grouped dark pill card with N clickable checkboxes underneath (e.g. LeetCode Problem -> 4 checkboxes)
+function New-CounterCardRow {
+    param(
+        [string]$routineId,
+        [string]$label,
+        [string]$emoji,
+        [string]$accentHex,
+        [int]$currentCount,
+        [int]$targetCount
+    )
+
+    $border = New-Object System.Windows.Controls.Border
+    $border.CornerRadius = New-Object System.Windows.CornerRadius(14)
+    $border.Background = $brushConv.ConvertFromString("#900C101B")
+    $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
+    $border.BorderThickness = New-Object System.Windows.Thickness(1)
+    $border.Padding = New-Object System.Windows.Thickness(10, 8, 10, 8)
+    $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
+
+    $stack = New-Object System.Windows.Controls.StackPanel
+
+    # Title row
+    $hdr = New-Object System.Windows.Controls.Grid
+    $c0 = New-Object System.Windows.Controls.ColumnDefinition; $c0.Width = "Auto"
+    $c1 = New-Object System.Windows.Controls.ColumnDefinition; $c1.Width = "*"
+    $c2 = New-Object System.Windows.Controls.ColumnDefinition; $c2.Width = "Auto"
+    $hdr.ColumnDefinitions.Add($c0)
+    $hdr.ColumnDefinitions.Add($c1)
+    $hdr.ColumnDefinitions.Add($c2)
+
+    if ($emoji) {
+        $em = New-Object System.Windows.Controls.TextBlock
+        $em.Text = $emoji
+        $em.FontSize = 12
+        $em.VerticalAlignment = "Center"
+        $em.Margin = New-Object System.Windows.Thickness(0, 0, 6, 0)
+        [System.Windows.Controls.Grid]::SetColumn($em, 0)
+        $hdr.Children.Add($em) | Out-Null
+    }
+
+    $tb = New-Object System.Windows.Controls.TextBlock
+    $tb.Text = $label
+    $tb.FontSize = 12.2
+    $tb.FontWeight = "Medium"
+    $tb.Foreground = $brushConv.ConvertFromString("#F5F7FF")
+    $tb.TextTrimming = "CharacterEllipsis"
+    $tb.VerticalAlignment = "Center"
+    [System.Windows.Controls.Grid]::SetColumn($tb, 1)
+    $hdr.Children.Add($tb) | Out-Null
+
+    $cnt = New-Object System.Windows.Controls.TextBlock
+    $cnt.Text = "$currentCount/$targetCount"
+    $cnt.FontSize = 10
+    $cnt.FontFamily = New-Object System.Windows.Media.FontFamily("Consolas")
+    $cnt.Foreground = $brushConv.ConvertFromString("#B2BCD4")
+    $cnt.VerticalAlignment = "Center"
+    [System.Windows.Controls.Grid]::SetColumn($cnt, 2)
+    $hdr.Children.Add($cnt) | Out-Null
+
+    $stack.Children.Add($hdr) | Out-Null
+
+    # Checkboxes row underneath
+    $checksRow = New-Object System.Windows.Controls.StackPanel
+    $checksRow.Orientation = "Horizontal"
+    $checksRow.Margin = New-Object System.Windows.Thickness(18, 7, 0, 0)
+
+    for ($i = 0; $i -lt $targetCount; $i++) {
+        $isChecked = ($i -lt $currentCount)
+        $box = New-Object System.Windows.Controls.Border
+        $box.Width = 22
+        $box.Height = 22
+        $box.CornerRadius = New-Object System.Windows.CornerRadius(6)
+        $box.BorderThickness = New-Object System.Windows.Thickness(1.5)
+        $box.Margin = New-Object System.Windows.Thickness(0, 0, 7, 0)
+        $box.Cursor = [System.Windows.Input.Cursors]::Hand
+
+        if ($isChecked) {
+            $box.Background = $brushConv.ConvertFromString($accentHex)
+            $box.BorderBrush = $brushConv.ConvertFromString($accentHex)
+            $mark = New-Object System.Windows.Controls.TextBlock
+            $mark.Text = [string]$emojiCheck
+            $mark.FontSize = 12
+            $mark.FontWeight = "Bold"
+            $mark.Foreground = [System.Windows.Media.Brushes]::White
+            $mark.HorizontalAlignment = "Center"
+            $mark.VerticalAlignment = "Center"
+            $box.Child = $mark
+        } else {
+            $box.Background = $brushConv.ConvertFromString("#26FFFFFF")
+            $box.BorderBrush = $brushConv.ConvertFromString("#60FFFFFF")
+        }
+
+        $rid = $routineId
+        $delta = if ($isChecked) { -1 } else { 1 }
+        $box.Add_MouseLeftButtonUp({
+            param($sender, $args)
+            $args.Handled = $true
+            Set-RoutineDelta -routineId $rid -delta $delta
+        }.GetNewClosure())
+
+        $checksRow.Children.Add($box) | Out-Null
+    }
+
+    $stack.Children.Add($checksRow) | Out-Null
+    $border.Child = $stack
+    return $border
+}
+
 $script:lastWriteTicks = 0L
 $script:lastRenderedDay = ""
+
+function Set-RoutineDelta {
+    param([string]$routineId, [int]$delta = 1)
+    $st = Load-LifeOSState
+    if ($null -eq $st) { return }
+    $day = Get-LogicalToday -dayStartHour ([int]$st.settings.dayStartHour)
+    foreach ($r in $st.routines) {
+        if ($r.id -eq $routineId) {
+            if ($null -eq $r.progressByDay) {
+                $r | Add-Member -NotePropertyName "progressByDay" -NotePropertyValue ([pscustomobject]@{}) -Force
+            }
+            $cur = 0
+            $prop = $r.progressByDay.PSObject.Properties[$day]
+            if ($null -ne $prop) { $cur = [int]$prop.Value }
+            $target = [math]::Max(1, [int]$r.targetCount)
+            $nextVal = [math]::Max(0, [math]::Min($target, $cur + $delta))
+            Ensure-NoteProp $r.progressByDay $day $nextVal
+            if ($delta -gt 0 -and $nextVal -ge $target) { Add-XpSafe -state $st -amount 25 } elseif ($delta -gt 0) { Add-XpSafe -state $st -amount 5 }
+            break
+        }
+    }
+    Ensure-NoteProp $st "updatedAt" (Get-EpochMs)
+    Save-JsonAtomic -path $dataFile -obj $st
+    Render-Widget -force $true
+}
 
 function Complete-Routine {
     param([string]$routineId)
@@ -634,9 +764,13 @@ function Render-Widget {
             }
             $target = [math]::Max(1, [int]$r.targetCount)
             if ($prog -lt $target) {
-                $badge = if ($r.kind -eq "counter") { "$prog/$target" } elseif ($r.kind -eq "timed" -and $r.durationMinutes) { "$($r.durationMinutes)m" } else { "" }
                 $rid = [string]$r.id
-                $row = New-ItemRow -label ([string]$r.title) -emoji ([string]$r.emoji) -accentHex (Get-AccentHex $r.color) -badge $badge -onClick ({ Complete-Routine -routineId $rid }.GetNewClosure())
+                if ($r.kind -eq "counter" -and $target -gt 1) {
+                    $row = New-CounterCardRow -routineId $rid -label ([string]$r.title) -emoji ([string]$r.emoji) -accentHex (Get-AccentHex $r.color) -currentCount $prog -targetCount $target
+                } else {
+                    $badge = if ($r.kind -eq "timed" -and $r.durationMinutes) { "$($r.durationMinutes)m" } else { "" }
+                    $row = New-ItemRow -label ([string]$r.title) -emoji ([string]$r.emoji) -accentHex (Get-AccentHex $r.color) -badge $badge -onClick ({ Complete-Routine -routineId $rid }.GetNewClosure())
+                }
                 $itemsPanel.Children.Add($row) | Out-Null
                 $remaining++
             }
