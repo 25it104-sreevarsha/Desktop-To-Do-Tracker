@@ -1,102 +1,113 @@
-# LifeOS — Student Productivity Dashboard (Frontend Demo)
+# LifeOS — Daily Companion & Desktop Sticky Note
 
-A working, polished frontend prototype for LifeOS: dashboard, task management,
-calendar, habits, LeetCode tracker, focus timer, analytics, notes, and a
-gamified profile. Built with **React 19 + Vite + TypeScript + Tailwind v4 +
-Framer Motion + Recharts**.
+A lightweight, **aurora-glass** student productivity dashboard paired with a **~1 MB native Windows desktop sticky note** that sits right on your wallpaper (behind your open apps, zero title bar, auto-shrinking height) and stays live-synced with the full Dashboard — **100% offline, zero Electron, zero heavy installs**.
 
-Design direction: "aurora glass" — dark navy base, glassmorphic cards, and a
-signature violet→cyan→pink gradient ring used consistently for XP, streaks,
-habit %, and the focus timer. Space Grotesk for display type, Inter for body,
-JetBrains Mono for data/stats (problem counts, timestamps, streak numbers) —
-a nod to the coder/hacker context of the app.
+- **Live Web App:** https://desktop-to-do-tracker.vercel.app
+- **GitHub Repo:** https://github.com/25it104-sreevarsha/Desktop-To-Do-Tracker
 
-All data is **in-memory only** (seeded with realistic sample data) — nothing
-persists on refresh yet. That's intentional for this phase: it's a fast,
-honest way to see and click through the real UI before wiring up a backend.
+---
 
-## Run it
+## Features
 
-```bash
+- **Native Windows Desktop Sticky Note (`desktop-widget/LifeOS-Widget.ps1`)**
+  - Borderless, rounded, shiny **obsidian + neon purple → cyan → pink aurora** pills floating over a wallpaper-merged glass card.
+  - **Desktop-only layer (`HWND_BOTTOM` + `WS_EX_TOOLWINDOW`)** — never floats over Chrome, VS Code, or other apps, and stays hidden from Alt+Tab and the taskbar.
+  - **Auto-shrinking height** — only displays what is remaining today. Tick an item off and the box physically shrinks down to an `All done for today ✨` pill.
+  - **Grouped daily routines** — starts clean with:
+    - `LeetCode Problem` (one card with **4 clickable checkboxes** — disappears once all 4 are checked; also auto-ticks when logging a problem on the Dashboard's LeetCode page)
+    - `Japanese — 1 hour` (60-minute timed session linked to the Focus Timer)
+    - `Today's Course`
+  - **Right-click menu** (keeps the note surface clean):
+    - `Open Dashboard`
+    - `Background` (`Light Glass`, `Clear (Wallpaper)`, `Dark Glass`)
+    - `Transparency` (`100%`, `88%`, `75%`, `60%`)
+    - `Lock / Unlock Position`
+    - `Reset Position`
+    - `Close Sticky Note`
+- **Full Dashboard (`src/`)**
+  - Daily Routines, Course / Video of the Day (+ Watchlist Queue), and Subject Timetable (`In Order` rotation or `By Weekday`)
+  - Tasks (list + Kanban, subtasks, pin/favorite, categories, priorities)
+  - Calendar, Habits (30-day heatmap), LeetCode Tracker, Pomodoro Focus Timer, Analytics (Recharts), Notes, Gamified Profile, Dark/Light/Auto Theme
+  - Configurable **Night-Owl Day Reset Hour** (defaults to `4:00 AM`) and 5-second **Undo Toast**
+  - **Two-way live sync** between the Desktop Sticky Note and the local Dashboard via `lifeos-data.json`
+
+---
+
+## Set Up on a New Laptop (3 Easy Steps)
+
+> Requires **Windows 10/11** and **Node.js** (only needed once during install to build `dist/`).
+
+1. **Download this repo**
+   - Click **Code → Download ZIP** and extract it *(or run:)*
+     ```powershell
+     git clone https://github.com/25it104-sreevarsha/Desktop-To-Do-Tracker.git
+     ```
+2. **Double-click `Install LifeOS.bat`**
+   - Automatically builds the Dashboard (first time only), installs the tiny **~1 MB standalone app** into `%LocalAppData%\LifeOS\`, and sets up:
+     - **Auto-start on Windows boot** (`shell:startup\LifeOS Sticky Note.lnk`)
+     - **Desktop shortcuts:** `LifeOS Sticky Note` and `LifeOS Dashboard` (with the custom aurora icon)
+     - **Clean Uninstall entry** in `Windows Settings → Apps → LifeOS Sticky Note`
+   - Launches your Sticky Note right away.
+3. **Delete the downloaded repo folder anytime** — the installed app keeps working completely independently!
+
+> **Tip:** Press **`Win + D`** (Show Desktop) anytime to see your Sticky Note sitting quietly on your wallpaper. Drag it to an open corner, then **right-click → Lock Position**.
+
+---
+
+## Backing Up & Moving Your Data to a New Laptop
+
+Your personal tasks, routines, courses, and timetable are intentionally **git-ignored** (`lifeos-data.json` and `widget-pos.json`), so they are never exposed on GitHub.
+
+To transfer your progress to another laptop, use either method:
+- **Option A (Easiest):** Open **Dashboard → Settings → Export JSON**, copy the file to your new laptop, then **Settings → Import JSON**.
+- **Option B (Direct file copy):** Copy `%LocalAppData%\LifeOS\lifeos-data.json` from the old laptop into `%LocalAppData%\LifeOS\lifeos-data.json` on the new laptop.
+
+---
+
+## How to Uninstall
+
+Open **Windows Settings → Apps → Installed apps → LifeOS Sticky Note → Uninstall**.  
+It cleanly stops the running sticky note/server, removes the Startup & Desktop shortcuts, deletes the registry entry, and removes `%LocalAppData%\LifeOS\`.
+
+---
+
+## Development & Web Deployment
+
+```powershell
 npm install
-npm run dev
+npm run dev      # Local dev server (http://localhost:5173)
+npm run build    # Production static build -> dist/
+npm run lint     # Run oxlint
 ```
 
-Then open the printed local URL. `npm run build` produces a static `dist/`
-you can deploy directly to Vercel/Netlify.
+- **Local dev launchers:** `Launch LifeOS Widget.bat` and `Launch LifeOS Dashboard.bat` run directly from the repo during development.
+- **Web deployment (Vercel):** Connected to `main` — every `git push` automatically deploys to https://desktop-to-do-tracker.vercel.app. *(Note: the hosted web version uses each browser's `localStorage`; the borderless wallpaper sticky note is provided by the Windows standalone install above.)*
 
-## What's built (Phase 1)
+---
 
-- Dashboard: greeting, live clock, quote, today's focus, habit snapshot,
-  upcoming deadlines, weekly summary, animated XP/streak rings
-- Tasks: create/edit/delete, priority, 13 categories, subtasks with
-  progress rollup, pin/favorite, list view + Kanban view, quick-add modal
-- Calendar: month grid with tasks plotted per day, day detail panel
-- Habits: daily toggle, 30-day heatmap strip, live streak calculation
-- LeetCode tracker: difficulty split (pie), topic breakdown, revision flags,
-  problem log, quick "log a problem" flow that awards XP
-- Focus timer: Pomodoro (25/5/15) with animated ring countdown, auto-cycles
-  focus → break, awards XP per completed session
-- Analytics: weekly completion trend, habit consistency, tasks by category
-  and by priority (Recharts)
-- Notes: markdown-ready note cards, tagging
-- Settings: dark/light/auto theme, JSON export of current session data
-- Profile: level/XP ring, streak, achievements grid
-- Dark/light/auto theme, keyboard-focus states, `prefers-reduced-motion`
-  respected throughout
+## Project Structure
 
-## What's intentionally deferred (Phase 2+)
-
-This brief also asked for a real backend, auth, and a much longer list of
-trackers (Hackerrank, courses, projects, hackathons, internships, goals,
-AI assistant, PDF/CSV report export, notes with images/attachments, file
-storage, PWA/offline). Building all of that as *actually working, persisted*
-software is a multi-week engineering effort, not something to fake — so it's
-left out rather than stubbed with buttons that silently do nothing.
-
-Suggested build order for phase 2, each shippable independently:
-
-1. **Auth + persistence backend** — Node/Express + MongoDB (Mongoose) with
-   the collections below; JWT auth; wire the existing frontend contexts to
-   real API calls (the `AppStateContext` interface is already shaped like a
-   data layer, so this is a swap, not a rewrite).
-2. **Remaining trackers** — Hackerrank, Courses, Projects, Hackathons,
-   Internships, Goals — each is structurally identical to the LeetCode
-   tracker already built (list + stats + log form), so they're fast to
-   replicate once the backend pattern above exists.
-3. **AI assistant** — a chat panel calling an LLM with the user's real task/
-   habit data as context ("what should I work on today?", generate a
-   revision plan, summarize the week).
-4. **Report generator + export** — PDF/CSV export of the Analytics views.
-5. **PWA + offline sync**, **file attachments on tasks/notes**.
-
-### Suggested MongoDB schema (for phase 2)
-
-```
-users        { _id, name, email, passwordHash, avatarSeed, level, xp, streak, achievements[] }
-tasks        { _id, userId, title, description, priority, category, status,
-               dueDate, progress, pinned, favorite, subtasks[], estimatedMinutes, createdAt }
-habits       { _id, userId, name, emoji, color, goalPerWeek, history[] }
-leetcode     { _id, userId, title, difficulty, topic, link, solvedAt, needsRevision, favorite }
-hackerrank   { _id, userId, domain, problemsSolved, stars, badges[], goal }
-courses      { _id, userId, platform, name, progress, modules, quiz, examDate, certStatus }
-projects     { _id, userId, name, status, githubLink, liveLink, progress, deadline, tech[] }
-hackathons   { _id, userId, name, status, deadline, checklist[] }
-internships  { _id, userId, company, status, offerLetter, joiningDate }
-goals        { _id, userId, type, title, progress, targetDate }
-notes        { _id, userId, title, content, tag, updatedAt, attachments[] }
-```
-
-## Project structure
-
-```
+```text
+desktop-widget/
+  LifeOS-Widget.ps1           # Native WPF borderless desktop-layer sticky note
+  LifeOS-Server.ps1           # Built-in HttpListener (~0.9 MB Dashboard + /api/state sync)
+  Open-Dashboard.ps1          # Launches local server on demand + opens app window
+  Install-LifeOS.ps1          # One-click standalone installer (~1 MB -> %LocalAppData%\LifeOS)
+  Uninstall-LifeOS.ps1        # Clean uninstaller (registered in Windows Settings -> Apps)
+  Launch-Widget-Silent.vbs    # Zero-console launcher for the Sticky Note
+  Launch-Dashboard-Silent.vbs # Zero-console launcher for the Dashboard
+  lifeos.ico                  # Multi-size custom Windows app icon
+public/
+  favicon.svg                 # Custom neon aurora web/PWA icon
+  manifest.webmanifest        # PWA manifest
 src/
-  components/
-    layout/   AppShell, Sidebar, Topbar, QuickAddModal
-    ui/       GlassCard, ProgressRing, Chip, Button, Modal
-  context/    ThemeContext, AppStateContext (swap for real API calls later)
-  pages/      Dashboard, Tasks, CalendarView, Habits, Leetcode, Pomodoro,
-              Analytics, Notes, Settings, Profile
-  types/      shared domain types
-  utils/      mockData (seed data), helpers
+  components/                 # AppShell, Sidebar, Topbar, QuickAddModal, UI kit, UndoToast
+  context/                    # AppStateContext (persistence + live sync), ThemeContext
+  pages/                      # Dashboard, Routines, DesktopWidget, Tasks, CalendarView,
+                              # Habits, Leetcode, Pomodoro, Analytics, Notes, Settings, Profile
+  types/                      # Shared domain types
+  utils/                      # constants, helpers, clean-slate seed data
+Install LifeOS.bat            # Double-click installer entry point
+Launch LifeOS Widget.bat      # Dev-mode widget launcher
+Launch LifeOS Dashboard.bat   # Dev-mode dashboard launcher
 ```
