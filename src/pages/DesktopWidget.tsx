@@ -81,7 +81,7 @@ export default function DesktopWidget() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: 18, height: 0, paddingTop: 0, paddingBottom: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="rounded-2xl bg-[#0c101b]/75 border border-white/15 px-3 py-2.5 space-y-2"
+                  className="rounded-2xl bg-gradient-to-br from-[#0d0a1e]/90 to-[#1c113c]/90 border border-violet-400/60 shadow-[0_0_16px_-6px_rgba(139,92,246,0.65)] px-3 py-2.5 space-y-2"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-sm shrink-0">{r.emoji}</span>
@@ -125,7 +125,7 @@ export default function DesktopWidget() {
                 exit={{ opacity: 0, x: 18, height: 0, paddingTop: 0, paddingBottom: 0 }}
                 transition={{ duration: 0.2 }}
                 onClick={() => toggleRoutineComplete(r.id)}
-                className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#0c101b]/75 hover:bg-[#0c101b]/90 border border-white/15 transition-colors"
+                className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-gradient-to-br from-[#0d0a1e]/90 to-[#1c113c]/90 hover:from-[#1a1238]/95 hover:to-[#2b1858]/95 border border-violet-400/55 shadow-[0_0_16px_-6px_rgba(139,92,246,0.6)] transition-colors"
               >
                 <Circle size={15} className="shrink-0" style={{ color: ACCENT_COLORS[r.color] }} />
                 <span className="text-sm shrink-0">{r.emoji}</span>

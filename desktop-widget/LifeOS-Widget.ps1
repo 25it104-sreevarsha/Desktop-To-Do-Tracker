@@ -252,9 +252,9 @@ function Apply-BackgroundStyle {
         "light" {
             $shadowBorder.Visibility = "Collapsed"
             $cardBorder.CornerRadius = New-Object System.Windows.CornerRadius(22)
-            $cardBorder.Background = $brushConv.ConvertFromString("#220C101B")
+            $cardBorder.Background = $brushConv.ConvertFromString("#220A0716")
             $cardBorder.BorderThickness = New-Object System.Windows.Thickness(1)
-            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
+            $cardBorder.BorderBrush = $brushConv.ConvertFromString("#448B5CF6")
             $cardBorder.Padding = New-Object System.Windows.Thickness(10, 10, 10, 5)
         }
         "dark" {
@@ -410,6 +410,48 @@ $menu.Items.Add($miClose) | Out-Null
 
 $cardBorder.ContextMenu = $menu
 
+# Shared shiny obsidian-purple aurora brushes (matches LifeOS theme)
+function New-PillBackgroundBrush {
+    param([bool]$hover = $false)
+    $b = New-Object System.Windows.Media.LinearGradientBrush
+    $b.StartPoint = New-Object System.Windows.Point(0, 0)
+    $b.EndPoint = New-Object System.Windows.Point(1, 1)
+    if ($hover) {
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#EE1A1238"), 0)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#EA2B1858"), 1)))
+    } else {
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#E00D0A1E"), 0)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#D81C113C"), 1)))
+    }
+    return $b
+}
+
+function New-NeonBorderBrush {
+    param([bool]$hover = $false)
+    $b = New-Object System.Windows.Media.LinearGradientBrush
+    $b.StartPoint = New-Object System.Windows.Point(0, 0)
+    $b.EndPoint = New-Object System.Windows.Point(1, 1)
+    if ($hover) {
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#FFA78BFA"), 0)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#DD4CD3C2"), 0.55)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#CCFF6FA5"), 1)))
+    } else {
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#B88B5CF6"), 0)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#884CD3C2"), 0.6)))
+        $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#77FF6FA5"), 1)))
+    }
+    return $b
+}
+
+function New-CheckGradientBrush {
+    $b = New-Object System.Windows.Media.LinearGradientBrush
+    $b.StartPoint = New-Object System.Windows.Point(0, 0)
+    $b.EndPoint = New-Object System.Windows.Point(1, 1)
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#FF8B5CF6"), 0)))
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#FF4CD3C2"), 1)))
+    return $b
+}
+
 # Soft pill styling so tasks blend beautifully directly onto any wallpaper
 function New-ItemRow {
     param(
@@ -422,11 +464,11 @@ function New-ItemRow {
 
     $border = New-Object System.Windows.Controls.Border
     $border.CornerRadius = New-Object System.Windows.CornerRadius(14)
-    $border.Background = $brushConv.ConvertFromString("#900C101B")
-    $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
-    $border.BorderThickness = New-Object System.Windows.Thickness(1)
-    $border.Padding = New-Object System.Windows.Thickness(10, 7, 10, 7)
-    $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
+    $border.Background = New-PillBackgroundBrush -hover $false
+    $border.BorderBrush = New-NeonBorderBrush -hover $false
+    $border.BorderThickness = New-Object System.Windows.Thickness(1.2)
+    $border.Padding = New-Object System.Windows.Thickness(10, 8, 10, 8)
+    $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 6)
     $border.Cursor = [System.Windows.Input.Cursors]::Hand
 
     $grid = New-Object System.Windows.Controls.Grid
@@ -492,14 +534,14 @@ function New-ItemRow {
     $border.Child = $grid
 
     $border.Add_MouseEnter({
-        $border.Background = $brushConv.ConvertFromString("#B80C101B")
-        $border.BorderBrush = $brushConv.ConvertFromString("#5EFFFFFF")
-        $chk.Fill = $brushConv.ConvertFromString("#36" + $accentHex.TrimStart('#'))
+        $border.Background = New-PillBackgroundBrush -hover $true
+        $border.BorderBrush = New-NeonBorderBrush -hover $true
+        $chk.Fill = $brushConv.ConvertFromString("#44" + $accentHex.TrimStart('#'))
     }.GetNewClosure())
 
     $border.Add_MouseLeave({
-        $border.Background = $brushConv.ConvertFromString("#900C101B")
-        $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
+        $border.Background = New-PillBackgroundBrush -hover $false
+        $border.BorderBrush = New-NeonBorderBrush -hover $false
         $chk.Fill = [System.Windows.Media.Brushes]::Transparent
     }.GetNewClosure())
 
@@ -525,11 +567,11 @@ function New-CounterCardRow {
 
     $border = New-Object System.Windows.Controls.Border
     $border.CornerRadius = New-Object System.Windows.CornerRadius(14)
-    $border.Background = $brushConv.ConvertFromString("#900C101B")
-    $border.BorderBrush = $brushConv.ConvertFromString("#38FFFFFF")
-    $border.BorderThickness = New-Object System.Windows.Thickness(1)
-    $border.Padding = New-Object System.Windows.Thickness(10, 8, 10, 8)
-    $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
+    $border.Background = New-PillBackgroundBrush -hover $false
+    $border.BorderBrush = New-NeonBorderBrush -hover $false
+    $border.BorderThickness = New-Object System.Windows.Thickness(1.2)
+    $border.Padding = New-Object System.Windows.Thickness(10, 9, 10, 9)
+    $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 6)
 
     $stack = New-Object System.Windows.Controls.StackPanel
 
@@ -565,8 +607,9 @@ function New-CounterCardRow {
     $cnt = New-Object System.Windows.Controls.TextBlock
     $cnt.Text = "$currentCount/$targetCount"
     $cnt.FontSize = 10
+    $cnt.FontWeight = "SemiBold"
     $cnt.FontFamily = New-Object System.Windows.Media.FontFamily("Consolas")
-    $cnt.Foreground = $brushConv.ConvertFromString("#B2BCD4")
+    $cnt.Foreground = $brushConv.ConvertFromString("#67E8F9")
     $cnt.VerticalAlignment = "Center"
     [System.Windows.Controls.Grid]::SetColumn($cnt, 2)
     $hdr.Children.Add($cnt) | Out-Null
@@ -589,8 +632,8 @@ function New-CounterCardRow {
         $box.Cursor = [System.Windows.Input.Cursors]::Hand
 
         if ($isChecked) {
-            $box.Background = $brushConv.ConvertFromString($accentHex)
-            $box.BorderBrush = $brushConv.ConvertFromString($accentHex)
+            $box.Background = New-CheckGradientBrush
+            $box.BorderBrush = $brushConv.ConvertFromString("#FFA78BFA")
             $mark = New-Object System.Windows.Controls.TextBlock
             $mark.Text = [string]$emojiCheck
             $mark.FontSize = 12
@@ -600,8 +643,8 @@ function New-CounterCardRow {
             $mark.VerticalAlignment = "Center"
             $box.Child = $mark
         } else {
-            $box.Background = $brushConv.ConvertFromString("#26FFFFFF")
-            $box.BorderBrush = $brushConv.ConvertFromString("#60FFFFFF")
+            $box.Background = $brushConv.ConvertFromString("#288B5CF6")
+            $box.BorderBrush = $brushConv.ConvertFromString("#99A78BFA")
         }
 
         $rid = $routineId
