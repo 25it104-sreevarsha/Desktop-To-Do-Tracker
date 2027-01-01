@@ -39,17 +39,21 @@ New-Item -ItemType Directory -Path $installDir -Force | Out-Null
 if (Test-Path $appDir) { Remove-Item -Path $appDir -Recurse -Force }
 Copy-Item -Path $distDir -Destination $appDir -Recurse -Force
 
-# Copy tiny runtime scripts
+# Copy tiny runtime scripts + custom app icon
 $runtimeFiles = @(
     "LifeOS-Widget.ps1",
     "LifeOS-Server.ps1",
     "Open-Dashboard.ps1",
     "Launch-Widget-Silent.vbs",
     "Launch-Dashboard-Silent.vbs",
-    "Uninstall-LifeOS.ps1"
+    "Uninstall-LifeOS.ps1",
+    "lifeos.ico"
 )
 foreach ($f in $runtimeFiles) {
-    Copy-Item -Path (Join-Path $scriptDir $f) -Destination (Join-Path $installDir $f) -Force
+    $src = Join-Path $scriptDir $f
+    if (Test-Path $src) {
+        Copy-Item -Path $src -Destination (Join-Path $installDir $f) -Force
+    }
 }
 
 # Preserve existing personal data if already installed or migrating from repo root
@@ -72,11 +76,14 @@ $desktopDir = [Environment]::GetFolderPath("Desktop")
 $widgetVbs = Join-Path $installDir "Launch-Widget-Silent.vbs"
 $dashVbs = Join-Path $installDir "Launch-Dashboard-Silent.vbs"
 
+$iconPath = Join-Path $installDir "lifeos.ico"
+
 $startupLnk = $wsh.CreateShortcut((Join-Path $startupDir "LifeOS Sticky Note.lnk"))
 $startupLnk.TargetPath = "wscript.exe"
 $startupLnk.Arguments = "`"$widgetVbs`""
 $startupLnk.WorkingDirectory = $installDir
 $startupLnk.Description = "LifeOS Desktop Sticky Note"
+if (Test-Path $iconPath) { $startupLnk.IconLocation = "$iconPath,0" }
 $startupLnk.Save()
 
 $dashLnk = $wsh.CreateShortcut((Join-Path $desktopDir "LifeOS Dashboard.lnk"))
@@ -84,6 +91,7 @@ $dashLnk.TargetPath = "wscript.exe"
 $dashLnk.Arguments = "`"$dashVbs`""
 $dashLnk.WorkingDirectory = $installDir
 $dashLnk.Description = "Open LifeOS Dashboard"
+if (Test-Path $iconPath) { $dashLnk.IconLocation = "$iconPath,0" }
 $dashLnk.Save()
 
 $deskWidgetLnk = $wsh.CreateShortcut((Join-Path $desktopDir "LifeOS Sticky Note.lnk"))
@@ -91,6 +99,7 @@ $deskWidgetLnk.TargetPath = "wscript.exe"
 $deskWidgetLnk.Arguments = "`"$widgetVbs`""
 $deskWidgetLnk.WorkingDirectory = $installDir
 $deskWidgetLnk.Description = "Show LifeOS Desktop Sticky Note"
+if (Test-Path $iconPath) { $deskWidgetLnk.IconLocation = "$iconPath,0" }
 $deskWidgetLnk.Save()
 
 # Remove old repo-pointing Desktop shortcut if user created one pointing to To-Do-app
@@ -108,6 +117,7 @@ Set-ItemProperty -Path $regPath -Name "DisplayVersion" -Value "1.0.0"
 Set-ItemProperty -Path $regPath -Name "Publisher" -Value "LifeOS"
 Set-ItemProperty -Path $regPath -Name "InstallLocation" -Value $installDir
 Set-ItemProperty -Path $regPath -Name "UninstallString" -Value $uninstallCmd
+if (Test-Path $iconPath) { Set-ItemProperty -Path $regPath -Name "DisplayIcon" -Value "$iconPath,0" }
 Set-ItemProperty -Path $regPath -Name "EstimatedSize" -Value $sizeKB -Type DWord
 Set-ItemProperty -Path $regPath -Name "NoModify" -Value 1 -Type DWord
 Set-ItemProperty -Path $regPath -Name "NoRepair" -Value 1 -Type DWord
