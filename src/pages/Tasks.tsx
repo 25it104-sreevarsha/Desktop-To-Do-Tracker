@@ -8,13 +8,8 @@ import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import { useAppState } from "../context/AppStateContext";
 import type { Category, Priority, Task, TaskStatus } from "../types";
-import { priorityColor } from "../utils/helpers";
-
-const categories: Category[] = [
-  "Personal", "College", "Leetcode", "Hackerrank", "NPTEL", "Internship",
-  "Hackathon", "Certification", "Placement", "Health", "Finance", "Family", "Projects",
-];
-const priorities: Priority[] = ["Low", "Medium", "High", "Critical"];
+import { formatShortDate, priorityColor } from "../utils/helpers";
+import { CATEGORIES, PRIORITIES } from "../utils/constants";
 const statuses: TaskStatus[] = ["Pending", "In Progress", "Completed", "Cancelled", "On Hold"];
 
 export default function Tasks() {
@@ -46,7 +41,7 @@ export default function Tasks() {
             className="bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2 text-xs outline-none"
           >
             <option value="All">All categories</option>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <div className="glass rounded-xl p-1 flex gap-1">
             <button onClick={() => setView("list")} className={`p-1.5 rounded-lg ${view === "list" ? "bg-white/10" : ""}`}>
@@ -172,7 +167,7 @@ function TaskRow({
         </span>
         <Chip>{task.category}</Chip>
         <Chip color={priorityColor[task.priority]}>{task.priority}</Chip>
-        <span className="text-xs ink-muted font-mono w-16 text-right">{format(new Date(task.dueDate), "MMM d")}</span>
+        <span className="text-xs ink-muted font-mono w-16 text-right">{formatShortDate(task.dueDate)}</span>
         <button onClick={(e) => { e.stopPropagation(); onFavorite(); }}>
           <Star size={15} className={task.favorite ? "fill-[var(--color-amber)] text-[var(--color-amber)]" : "ink-muted"} />
         </button>
@@ -243,11 +238,11 @@ function CreateTaskModal({
         <div className="grid grid-cols-3 gap-2">
           <select value={category} onChange={(e) => setCategory(e.target.value as Category)}
             className="bg-white/[0.04] border border-white/10 rounded-xl px-2 py-2 text-xs outline-none">
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}
             className="bg-white/[0.04] border border-white/10 rounded-xl px-2 py-2 text-xs outline-none">
-            {priorities.map((p) => <option key={p} value={p}>{p}</option>)}
+            {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
           <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
             className="bg-white/[0.04] border border-white/10 rounded-xl px-2 py-2 text-xs outline-none" />

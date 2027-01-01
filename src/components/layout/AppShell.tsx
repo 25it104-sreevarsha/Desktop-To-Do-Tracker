@@ -1,16 +1,19 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocation, Outlet } from "react-router-dom";
+import { useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import UndoToast from "../ui/UndoToast";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 
 export default function AppShell() {
   const location = useLocation();
+  const [mobileMenu, setMobileMenu] = useState(false);
 
   return (
     <div className="app-bg min-h-screen flex font-body">
-      <Sidebar />
+      <Sidebar mobileOpen={mobileMenu} onCloseMobile={() => setMobileMenu(false)} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <Topbar />
+        <Topbar onMenu={() => setMobileMenu(true)} />
         <main className="flex-1 px-4 md:px-6 py-6">
           <AnimatePresence mode="wait">
             <motion.div
@@ -25,6 +28,7 @@ export default function AppShell() {
           </AnimatePresence>
         </main>
       </div>
+      <UndoToast />
     </div>
   );
 }

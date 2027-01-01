@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ThemeMode } from "../types";
+import { THEME_KEY } from "../utils/constants";
 
 type ThemePref = ThemeMode | "auto";
 
@@ -12,18 +13,47 @@ interface ThemeCtx {
 const Ctx = createContext<ThemeCtx | null>(null);
 
 function systemPrefersLight() {
-  return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+}
+
+function loadThemePref(): ThemePref {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light" || saved === "auto") return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [pref, setPref] = useState<ThemePref>("dark");
+  const [pref, setPrefState] = useState<ThemePref>(loadThemePref);
   const [systemLight, setSystemLight] = useState(systemPrefersLight());
+
+  const setPref = (p: ThemePref) => {
+    setPrefState(p);
+    try {
+      localStorage.setItem(THEME_KEY, p);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: light)");
     const listener = () => setSystemLight(mq.matches);
     mq.addEventListener("change", listener);
     return () => mq.removeEventListener("change", listener);
+  }, []);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === THEME_KEY && (e.newValue === "dark" || e.newValue === "light" || e.newValue === "auto")) {
+        setPrefState(e.newValue);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const mode: ThemeMode = pref === "auto" ? (systemLight ? "light" : "dark") : pref;

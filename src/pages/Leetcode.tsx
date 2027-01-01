@@ -11,7 +11,7 @@ import type { LeetcodeProblem } from "../types";
 const diffColor: Record<string, string> = { Easy: "#4cd3c2", Medium: "#ffb454", Hard: "#ff6fa5" };
 
 export default function Leetcode() {
-  const { leetcode, addLeetcode } = useAppState();
+  const { leetcode, addLeetcode, logicalToday } = useAppState();
   const [open, setOpen] = useState(false);
 
   const counts = useMemo(() => {
@@ -104,19 +104,19 @@ export default function Leetcode() {
         </div>
       </GlassCard>
 
-      <LogModal open={open} onClose={() => setOpen(false)} onSave={addLeetcode} />
+      <LogModal open={open} onClose={() => setOpen(false)} onSave={addLeetcode} logicalToday={logicalToday} />
     </div>
   );
 }
 
-function LogModal({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: (p: Omit<LeetcodeProblem, "id">) => void }) {
+function LogModal({ open, onClose, onSave, logicalToday }: { open: boolean; onClose: () => void; onSave: (p: Omit<LeetcodeProblem, "id">) => void; logicalToday: string }) {
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<LeetcodeProblem["difficulty"]>("Medium");
   const [topic, setTopic] = useState("Arrays");
 
   function submit() {
     if (!title.trim()) return;
-    onSave({ title, difficulty, topic, link: "#", solvedAt: new Date().toISOString().slice(0, 10), needsRevision: false, favorite: false });
+    onSave({ title, difficulty, topic, link: "#", solvedAt: logicalToday, needsRevision: false, favorite: false });
     setTitle("");
     onClose();
   }

@@ -7,7 +7,7 @@ import { useState } from "react";
 import GlassCard from "../components/ui/GlassCard";
 import { Chip } from "../components/ui/Chip";
 import { useAppState } from "../context/AppStateContext";
-import { priorityColor } from "../utils/helpers";
+import { parseLocalDate, priorityColor } from "../utils/helpers";
 
 export default function CalendarView() {
   const { tasks } = useAppState();
@@ -18,7 +18,7 @@ export default function CalendarView() {
   const end = endOfWeek(endOfMonth(cursor));
   const days = eachDayOfInterval({ start, end });
 
-  const tasksOn = (d: Date) => tasks.filter((t) => isSameDay(new Date(t.dueDate), d));
+  const tasksOn = (d: Date) => tasks.filter((t) => isSameDay(parseLocalDate(t.dueDate), d));
   const selectedTasks = selected ? tasksOn(selected) : [];
 
   return (

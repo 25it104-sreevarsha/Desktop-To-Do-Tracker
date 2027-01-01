@@ -1,3 +1,8 @@
+# Personal local data & widget position (do not commit)
+lifeos-data.json
+lifeos-data.json.tmp
+desktop-widget/widget-pos.json
+
 # Logs
 logs
 *.log

@@ -11,9 +11,9 @@ const colorMap: Record<string, string> = {
 };
 
 export default function Habits() {
-  const { habits, toggleHabitToday } = useAppState();
+  const { habits, toggleHabitToday, logicalToday } = useAppState();
   const days = Array.from({ length: 30 }, (_, i) => subDays(new Date(), 29 - i));
-  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const todayStr = logicalToday;
 
   return (
     <div className="max-w-6xl mx-auto space-y-5">
