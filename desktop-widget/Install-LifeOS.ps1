@@ -11,18 +11,22 @@ $installDir = Join-Path $env:LOCALAPPDATA "LifeOS"
 $appDir = Join-Path $installDir "app"
 
 if (-not (Test-Path (Join-Path $distDir "index.html"))) {
-    Write-Host "Building LifeOS dashboard (dist\) first..." -ForegroundColor Cyan
     Push-Location $repoRoot
+    if (-not (Test-Path (Join-Path $repoRoot "node_modules"))) {
+        Write-Host "Installing dependencies (first-time build)..." -ForegroundColor Cyan
+        npm install
+    }
+    Write-Host "Building LifeOS dashboard (dist\) first..." -ForegroundColor Cyan
     npm run build
     Pop-Location
     if (-not (Test-Path (Join-Path $distDir "index.html"))) {
-        throw "dist\index.html not found. Please run 'npm run build' first."
+        throw "dist\index.html not found. Please install Node.js and run 'npm install && npm run build' first."
     }
 }
 
 # Stop any running old instance before updating files
 Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-    $_.Name -eq "powershell.exe" -and (
+    $_.Name -eq "powershell.exe" -and $_.ProcessId -ne $PID -and (
         $_.CommandLine -like "*LifeOS-Widget.ps1*" -or
         $_.CommandLine -like "*LifeOS-Server.ps1*"
     )

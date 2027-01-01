@@ -1,4 +1,4 @@
-﻿# LifeOS Native Desktop Sticky Note (Windows WPF)
+# LifeOS Native Desktop Sticky Note (Windows WPF)
 # - Borderless rounded translucent card (zero title bar, zero address bar)
 # - Auto-shrinks height tightly around remaining tasks (SizeToContent="Height")
 # - Sits strictly on the desktop wallpaper layer (HWND_BOTTOM), never over apps
@@ -187,7 +187,7 @@ $widgetCfg = [ordered]@{
     left    = [math]::Max(24, $workArea.Right - 294)
     top     = 36
     locked  = $false
-    opacity = 0.88
+    opacity = 0.80
 }
 if (Test-Path $posFile) {
     try {
@@ -218,54 +218,31 @@ function Save-WidgetCfg {
         Topmost="False"
         FontFamily="Segoe UI">
     <Grid Margin="10">
-        <!-- Soft floating shadow -->
-        <Border CornerRadius="20" Background="#40000000" IsHitTestVisible="False">
+        <!-- Soft subtle shadow -->
+        <Border CornerRadius="20" Background="#26000000" IsHitTestVisible="False">
             <Border.Effect>
-                <BlurEffect Radius="14"/>
+                <BlurEffect Radius="12"/>
             </Border.Effect>
         </Border>
 
-        <!-- Main sticky note glass card -->
-        <Border x:Name="CardBorder" CornerRadius="20" BorderThickness="1" Padding="14,12,14,12">
+        <!-- Lightly transparent rounded sticky note glass card (no title bar) -->
+        <Border x:Name="CardBorder" CornerRadius="20" BorderThickness="1" Padding="11,11,11,6">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#E80C101B" Offset="0"/>
-                    <GradientStop Color="#DC121728" Offset="1"/>
+                    <GradientStop Color="#9E0C101B" Offset="0"/>
+                    <GradientStop Color="#8A121728" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <Border.BorderBrush>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#557C6CFF" Offset="0"/>
-                    <GradientStop Color="#444CD3C2" Offset="0.55"/>
-                    <GradientStop Color="#44FF6FA5" Offset="1"/>
+                    <GradientStop Color="#447C6CFF" Offset="0"/>
+                    <GradientStop Color="#364CD3C2" Offset="0.55"/>
+                    <GradientStop Color="#36FF6FA5" Offset="1"/>
                 </LinearGradientBrush>
             </Border.BorderBrush>
 
-            <StackPanel>
-                <!-- Subtle header / drag strip -->
-                <Grid Margin="2,0,2,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0">
-                        <Ellipse.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#7C6CFF" Offset="0"/>
-                                <GradientStop Color="#4CD3C2" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Grid.Column="1" Text="TODAY" FontSize="10.5" FontWeight="SemiBold"
-                               Foreground="#E6E9F5" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="CountText" Grid.Column="2" Text="" FontSize="10.5"
-                               Foreground="#9AA3BA" FontFamily="Consolas" VerticalAlignment="Center"/>
-                </Grid>
-
-                <!-- Dynamic list of ONLY remaining items -->
-                <StackPanel x:Name="ItemsPanel"/>
-            </StackPanel>
+            <!-- Pure list of ONLY remaining items -->
+            <StackPanel x:Name="ItemsPanel"/>
         </Border>
     </Grid>
 </Window>
@@ -274,7 +251,6 @@ function Save-WidgetCfg {
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 $itemsPanel = $window.FindName("ItemsPanel")
-$countText = $window.FindName("CountText")
 $cardBorder = $window.FindName("CardBorder")
 
 $window.Left = $widgetCfg.left
@@ -402,8 +378,8 @@ function New-ItemRow {
 
     $border = New-Object System.Windows.Controls.Border
     $border.CornerRadius = New-Object System.Windows.CornerRadius(12)
-    $border.Background = $brushConv.ConvertFromString("#10FFFFFF")
-    $border.BorderBrush = $brushConv.ConvertFromString("#14FFFFFF")
+    $border.Background = $brushConv.ConvertFromString("#14FFFFFF")
+    $border.BorderBrush = $brushConv.ConvertFromString("#18FFFFFF")
     $border.BorderThickness = New-Object System.Windows.Thickness(1)
     $border.Padding = New-Object System.Windows.Thickness(9, 7, 9, 7)
     $border.Margin = New-Object System.Windows.Thickness(0, 0, 0, 5)
@@ -465,12 +441,12 @@ function New-ItemRow {
     $border.Child = $grid
 
     $border.Add_MouseEnter({
-        $border.Background = $brushConv.ConvertFromString("#20FFFFFF")
+        $border.Background = $brushConv.ConvertFromString("#28FFFFFF")
         $chk.Fill = $brushConv.ConvertFromString("#22" + $accentHex.TrimStart('#'))
     }.GetNewClosure())
 
     $border.Add_MouseLeave({
-        $border.Background = $brushConv.ConvertFromString("#10FFFFFF")
+        $border.Background = $brushConv.ConvertFromString("#14FFFFFF")
         $chk.Fill = [System.Windows.Media.Brushes]::Transparent
     }.GetNewClosure())
 
@@ -674,16 +650,13 @@ function Render-Widget {
     }
 
     if ($remaining -eq 0) {
-        $countText.Text = "done"
         $doneTb = New-Object System.Windows.Controls.TextBlock
         $doneTb.Text = "$emojiSpark  All done for today"
         $doneTb.FontSize = 12
         $doneTb.Foreground = $brushConv.ConvertFromString("#4ADE80")
         $doneTb.HorizontalAlignment = "Center"
-        $doneTb.Margin = New-Object System.Windows.Thickness(0, 6, 0, 4)
+        $doneTb.Margin = New-Object System.Windows.Thickness(0, 6, 0, 9)
         $itemsPanel.Children.Add($doneTb) | Out-Null
-    } else {
-        $countText.Text = "$remaining left"
     }
 }
 

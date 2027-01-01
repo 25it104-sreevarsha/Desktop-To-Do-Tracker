@@ -54,21 +54,9 @@ export default function DesktopWidget() {
     <div className="app-bg min-h-screen w-full p-4 flex items-start justify-center font-body">
       <motion.div
         layout
-        className="w-full max-w-[320px] glass-strong rounded-3xl p-4 border border-white/12 shadow-2xl space-y-2.5"
+        className="w-full max-w-[300px] glass rounded-3xl p-3 border border-white/12 shadow-xl space-y-2"
         style={{ opacity: settings.widgetOpacity }}
       >
-        <div className="flex items-center justify-between px-1 pb-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full aurora-ring" />
-            <span className="font-display font-semibold text-xs tracking-wide uppercase">
-              Today
-            </span>
-          </div>
-          <span className="font-mono text-[11px] ink-muted">
-            {remainingCount === 0 ? "done" : `${remainingCount} left`}
-          </span>
-        </div>
-
         <AnimatePresence initial={false}>
           {remainingCount === 0 && (
             <motion.div

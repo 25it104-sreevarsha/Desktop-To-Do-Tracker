@@ -17,7 +17,7 @@ if ($answer -ne [System.Windows.MessageBoxResult]::Yes) { exit 0 }
 
 # Stop running widget / local server processes
 Get-CimInstance Win32_Process | Where-Object {
-    $_.Name -eq "powershell.exe" -and (
+    $_.Name -eq "powershell.exe" -and $_.ProcessId -ne $PID -and (
         $_.CommandLine -like "*LifeOS-Widget.ps1*" -or
         $_.CommandLine -like "*LifeOS-Server.ps1*"
     )
