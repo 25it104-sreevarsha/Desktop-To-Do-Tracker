@@ -363,7 +363,7 @@ foreach ($opt in @(
     $sub.Header = $opt.label
     $sub.Tag = $opt.key
     $sub.Add_Click({
-        param($sender, $args)
+        param($sender, $e)
         $widgetCfg.bgStyle = [string]$sender.Tag
         Apply-BackgroundStyle -style $widgetCfg.bgStyle
         Save-WidgetCfg
@@ -379,7 +379,7 @@ foreach ($pct in @(100, 88, 75, 60)) {
     $sub.Header = "$pct%"
     $sub.Tag = $pct / 100.0
     $sub.Add_Click({
-        param($sender, $args)
+        param($sender, $e)
         $val = [double]$sender.Tag
         $widgetCfg.opacity = $val
         $window.Opacity = $val
@@ -545,9 +545,15 @@ function New-ItemRow {
         $chk.Fill = [System.Windows.Media.Brushes]::Transparent
     }.GetNewClosure())
 
+    # Prevent parent cardBorder DragMove() from swallowing the click
+    $border.Add_MouseLeftButtonDown({
+        param($sender, $e)
+        $e.Handled = $true
+    })
+
     $border.Add_MouseLeftButtonUp({
-        param($sender, $args)
-        $args.Handled = $true
+        param($sender, $e)
+        $e.Handled = $true
         & $onClick
     }.GetNewClosure())
 
@@ -647,11 +653,17 @@ function New-CounterCardRow {
             $box.BorderBrush = $brushConv.ConvertFromString("#99A78BFA")
         }
 
+        # Prevent parent cardBorder DragMove() from swallowing checkbox clicks
+        $box.Add_MouseLeftButtonDown({
+            param($sender, $e)
+            $e.Handled = $true
+        })
+
         $rid = $routineId
         $delta = if ($isChecked) { -1 } else { 1 }
         $box.Add_MouseLeftButtonUp({
-            param($sender, $args)
-            $args.Handled = $true
+            param($sender, $e)
+            $e.Handled = $true
             Set-RoutineDelta -routineId $rid -delta $delta
         }.GetNewClosure())
 
